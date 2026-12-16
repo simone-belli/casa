@@ -27,7 +27,8 @@ Same as the rest of Casa: two users, one shared list, live updates, mobile-first
 ## Home view (taking stock)
 
 - Shows every item, grouped by home place in the places' order. An item in several places appears under each of them. Items with no place go under **Other**, and one-offs go under **One-offs** at the end.
-- Each place is a collapsible section showing how many items it holds, or how many we need. Under **All** they start closed, so the long list doesn't need scrolling; under **Only what we need** they start open. A section stays as the user left it until they leave the page.
+- Each place is a collapsible section showing how many items it holds, or how many we need. Under **All** they start closed, so the long list doesn't need scrolling; under **Only what we need** they start open. A section stays as the user left it until they leave the page. An open section also has a **Close** button at its end, so you can move on to the next one without scrolling back up.
+- Within each place, the items we run out of most often come first, then the rest by name. Each item counts how many times it's been switched from have back to need (bought, used up, needed again), by either of us and from anywhere (the home view, quick add, a recipe). Switching it back to have within two minutes takes the count back off, so a mis-tap doesn't count. The order is set when the page opens, so items don't move while being tapped; it catches up on the next visit.
 - Tap an item to switch it between have and need. Items we need are clearly highlighted.
 - A filter: **All** / **Only what we need**.
 - Search box at the top, used by quick add (below).

@@ -23,6 +23,10 @@ export function HomeList() {
   // Sections start closed under "All" (the full list is long) and open under "To buy" (it's short).
   // This holds the ones the user has flipped from that default, per filter, until they leave the page.
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
+  // How often each item runs out, as it was when the page opened: the order
+  // stays put while items are tapped, and catches up on the next visit.
+  const [pinnedCounts, setPinnedCounts] = useState<Map<string, number> | null>(null);
+  if (data && !pinnedCounts) setPinnedCounts(new Map(data.items.map((i) => [i.id, i.times_needed ?? 0])));
 
   if (!data) return <LoadState failed={loadFailed} />;
 
@@ -43,7 +47,7 @@ export function HomeList() {
     );
   };
 
-  const groups = homeGroups(data, onlyNeeded);
+  const groups = homeGroups(data, onlyNeeded, pinnedCounts ?? undefined);
   const flipKey = (key: string) => `${onlyNeeded ? "need" : "all"}:${key}`;
   const isOpen = (key: string) => onlyNeeded !== flipped.has(flipKey(key));
   const flip = (key: string) =>
@@ -96,10 +100,12 @@ export function HomeList() {
       {data.items.length > 0 && groups.map((group) => {
         const open = isOpen(group.key);
         const neededHere = group.items.filter((i) => i.status === "need").length;
+        const headingId = `place-${group.key}`;
         return (
         <section key={group.key}>
           <button
             type="button"
+            id={headingId}
             onClick={() => flip(group.key)}
             aria-expanded={open}
             className="flex w-full items-center gap-2 rounded-xl px-1 py-1.5 text-left text-sm font-semibold tracking-wide text-muted uppercase active:bg-surface"
@@ -137,6 +143,25 @@ export function HomeList() {
               );
             })}
           </ul>}
+          {open && group.items.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                flip(group.key);
+                // Closing it pulls the page up from under us; bring its heading
+                // back just below the sticky header, with the next section after it.
+                requestAnimationFrame(() => {
+                  const top = document.getElementById(headingId)?.getBoundingClientRect().top;
+                  const below = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+                  if (top !== undefined && top < below) window.scrollBy({ top: top - below - 8 });
+                });
+              }}
+              aria-label={`Close ${group.title}`}
+              className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-semibold text-muted active:bg-surface"
+            >
+              <span aria-hidden className="inline-block -rotate-90">›</span> Close {group.title}
+            </button>
+          )}
         </section>
         );
       })}

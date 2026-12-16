@@ -11,6 +11,11 @@ export type Item = {
   is_one_off: boolean;
   needed_by: string | null;
   needed_at: string | null;
+  /**
+   * How many times we've run out of it: switched from have back to need
+   * (counted by the database). Missing until migration 0015 has been run.
+   */
+  times_needed?: number;
   created_at: string;
   updated_at: string;
 };

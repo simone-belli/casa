@@ -49,10 +49,11 @@ from the server.
    for Agenda's places, [`0013_recipe_favourites.sql`](supabase/migrations/0013_recipe_favourites.sql)
    for Ricettario's favourites, and [`0014_ficus.sql`](supabase/migrations/0014_ficus.sql)
    for Ficus and Casa's **Where we live** setting (it also creates the private
-   `plant-photos` storage bucket).
+   `plant-photos` storage bucket), then [`0015_grocery_turnover.sql`](supabase/migrations/0015_grocery_turnover.sql)
+   so Groceries' home view lists the things we run out of most often first.
 
    **Already set up?** Run, in order, whichever of these you haven't run yet.
-   `0003`, `0005`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013` and `0014` are safe to run again; if Groceries says the home places
+   `0003`, `0005`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014` and `0015` are safe to run again; if Groceries says the home places
    aren't set up, run `0003`.
 3. Still in the SQL Editor, add the two of you (lower-case emails):
 

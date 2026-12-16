@@ -12,9 +12,17 @@ const byPosition = <T extends { position: number; name: string }>(a: T, b: T) =>
  * in several places appears under each; items with no place go under
  * "Other", and one-offs under "One-offs". When showing everything, every
  * place is listed even if empty; otherwise empty groups are left out.
+ *
+ * Within a group, the items we run out of most often come first, then by
+ * name. `timesNeeded` can pin the counts (e.g. as they were when the page
+ * opened, so items don't move while being tapped); items it doesn't know
+ * use their own.
  */
-export function homeGroups(data: Groceries, onlyNeeded: boolean): Group[] {
-  const items = data.items.filter((i) => !onlyNeeded || i.status === "need").sort(byName);
+export function homeGroups(data: Groceries, onlyNeeded: boolean, timesNeeded?: ReadonlyMap<string, number>): Group[] {
+  const count = (i: Item) => timesNeeded?.get(i.id) ?? i.times_needed ?? 0;
+  const items = data.items
+    .filter((i) => !onlyNeeded || i.status === "need")
+    .sort((a, b) => count(b) - count(a) || byName(a, b));
   const placesOf = new Map<string, string[]>();
   for (const { item_id, place_id } of data.itemPlaces) {
     placesOf.set(item_id, [...(placesOf.get(item_id) ?? []), place_id]);

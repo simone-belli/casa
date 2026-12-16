@@ -51,6 +51,18 @@ const data: Groceries = {
 const names = (items: Item[]) => items.map((i) => i.name);
 
 describe("homeGroups", () => {
+  it("lists the items we run out of most often first, then by name", () => {
+    const counted: Groceries = {
+      ...data,
+      items: data.items.map((i) => (i.id === "milk" ? { ...i, times_needed: 5 } : i.id === "eggs" ? { ...i, times_needed: 2 } : i)),
+      itemPlaces: [...data.itemPlaces, { item_id: "bin", place_id: "fridge" }],
+    };
+    const fridge = (groups: ReturnType<typeof homeGroups>) => names(groups.find((g) => g.key === "fridge")!.items);
+    expect(fridge(homeGroups(counted, false))).toEqual(["Milk", "Eggs", "Bin bags"]);
+    // Pinned counts win over the live ones; items they don't know use their own.
+    expect(fridge(homeGroups(counted, false, new Map([["milk", 0], ["eggs", 1]])))).toEqual(["Eggs", "Bin bags", "Milk"]);
+  });
+
   it("groups by place in order, repeats items in several places, puts unplaced items under Other", () => {
     const groups = homeGroups({ ...data, places: [...data.places, { id: "fruit", name: "Fruit", position: -1 }] }, false);
     expect(groups.map((g) => [g.title, names(g.items)])).toEqual([
