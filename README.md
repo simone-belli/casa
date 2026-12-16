@@ -7,12 +7,14 @@ home life. Specs live in [`docs/`](docs):
 - [`docs/RICETTARIO-SPEC.md`](docs/RICETTARIO-SPEC.md): the recipe section
 - [`docs/AGENDA-SPEC.md`](docs/AGENDA-SPEC.md): the calendar and tasks section
 - [`docs/GROCERIES-SPEC.md`](docs/GROCERIES-SPEC.md): the shopping list section
+- [`docs/FICUS-SPEC.md`](docs/FICUS-SPEC.md): the indoor plants section
 
 | Section | Status |
 |---|---|
 | **Ricettario** (recipes) | v0: add by typing/dictation, photo or link; menu filters (favourites, quick, Italian, Asian…, other, vegetarian, in season); scaling; editing; buy ingredients into Groceries; live sync |
 | **Agenda** (calendar and tasks) | v0: calendar and tasks views, proposals, recurring items, weekly nudge, quick add with Claude, two-way Google Calendar sync; live sync |
 | **Groceries** (shopping list) | v1: home and shopping views, quick add, one-offs, supermarkets and aisles, specialist shops, paste import; live sync |
+| **Ficus** (indoor plants) | Specced, not built yet |
 
 Casa is deployed on Vercel at `https://casa-pi-weld.vercel.app` and works from
 anywhere over HTTPS. It can also be run on a computer for development.

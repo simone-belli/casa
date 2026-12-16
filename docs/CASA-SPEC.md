@@ -31,6 +31,10 @@ Specified in [AGENDA-SPEC.md](AGENDA-SPEC.md). Until it's built, it stays a "com
 
 Specified in [GROCERIES-SPEC.md](GROCERIES-SPEC.md).
 
+## Section 4 — Ficus (specced, not built yet)
+
+Indoor plants: our plants with photos, care profiles from Claude, a weekly care round in Agenda, and a plant doctor. Specified in [FICUS-SPEC.md](FICUS-SPEC.md). Its home-screen icon comes after Ricettario's, and the location it uses is a new Casa setting, **Where we live**.
+
 ## Logos
 
-The chosen logos are in [`/logos`](../logos): `casa.svg` (also the home-screen icon), `ricettario.svg`, `agenda.svg` and `groceries.svg`. Each section's theme colours come from its logo.
+The chosen logos are in [`/logos`](../logos): `casa.svg` (also the home-screen icon), `ricettario.svg`, `agenda.svg`, `groceries.svg` and `ficus.svg`. Each section's theme colours come from its logo.
