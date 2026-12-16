@@ -5,6 +5,8 @@ import { FicusAiError, identifyPlant, type Identification } from "@/lib/ai/ficus
 import { loadImages } from "@/lib/ficus/server";
 import { currentMember } from "@/lib/supabase/server";
 
+export const maxDuration = 120;
+
 const requestSchema = z.object({ paths: z.array(z.string().min(1)).min(1).max(3) });
 
 export type IdentifyResponse = { identification: Identification } | { error: string };

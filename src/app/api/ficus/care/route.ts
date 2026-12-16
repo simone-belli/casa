@@ -5,6 +5,8 @@ import { FicusAiError, writeCareProfile } from "@/lib/ai/ficus";
 import { DEFAULT_LOCATION, POT_SIZES, WINDOW_DIRECTIONS, WINDOW_DISTANCES, type CareProfile, type Location } from "@/lib/ficus/types";
 import { currentMember } from "@/lib/supabase/server";
 
+export const maxDuration = 120;
+
 const requestSchema = z.object({
   species: z.string().trim().min(1).max(200),
   common_name: z.string().trim().max(200).nullable(),

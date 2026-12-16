@@ -6,6 +6,8 @@ import { isTimeZone } from "@/lib/agenda/time";
 import type { Location } from "@/lib/ficus/types";
 import { currentMember } from "@/lib/supabase/server";
 
+export const maxDuration = 60;
+
 const requestSchema = z.object({ text: z.string().trim().min(2).max(200) });
 
 export type LocationResponse = { location: Location } | { error: string };

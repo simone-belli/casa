@@ -75,8 +75,10 @@ export function AddPlant() {
     setError(null);
     setUploading(true);
     const old = photo;
+    let path: string;
     try {
-      const path = await uploadPlantPhoto(file);
+      path = await uploadPlantPhoto(file);
+      pending.current = path;
       setPhoto({ path, preview: URL.createObjectURL(file) });
       if (old) void discardPlantPhotos([old.path]);
     } catch {
@@ -86,7 +88,7 @@ export function AddPlant() {
     }
     setUploading(false);
     setIdentifying(true);
-    const result = await post<IdentifyResponse>("/api/ficus/identify", { paths: [pending.current] });
+    const result = await post<IdentifyResponse>("/api/ficus/identify", { paths: [path] });
     setIdentifying(false);
     if ("error" in result) {
       setError(`${result.error} You can type the plant's name instead.`);
