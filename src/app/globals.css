@@ -69,6 +69,22 @@
   --body-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* Ficus: plum, terracotta and leaf green, a smiling pot in the sun. */
+[data-theme="ficus"] {
+  --bg: #f7f1ee;
+  --surface: #ffffff;
+  --ink: #2f1a2c;
+  --muted: #76606f;
+  --line: #eadde3;
+  --brand: #4b2346;
+  --brand-ink: #ffffff;
+  --accent: #3e8c4d;
+  --danger: #a3261b;
+  --display-font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --title-style: normal;
+  --body-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

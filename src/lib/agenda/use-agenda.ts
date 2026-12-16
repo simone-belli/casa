@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { checkFicusRounds } from "@/lib/ficus/rounds-check";
 import { useHousehold } from "@/lib/household";
 import { loadAgenda, loadMySettings, saveMySettings, watchAgenda } from "./db";
 import { deviceTimeZone, todayIn } from "./time";
@@ -35,7 +36,17 @@ const errorMessage = (e: unknown) =>
  * `error` says why.
  */
 export function useAgenda() {
-  const live = useLiveData<Agenda>({ name: "agenda", load: loadAgenda, watch: watchAgenda, onSaved: requestSync, errorMessage });
+  const live = useLiveData<Agenda>({
+    name: "agenda",
+    load: loadAgenda,
+    watch: watchAgenda,
+    // A plant round ticked off here is recorded in Ficus.
+    onSaved: () => {
+      requestSync();
+      checkFicusRounds();
+    },
+    errorMessage,
+  });
 
   useEffect(() => {
     // A safety net in case a change notification from Google was missed.

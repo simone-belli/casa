@@ -11,7 +11,7 @@ const VERSION = 1;
 const PREFIX = "casa:saved:";
 const keyFor = (name: string) => `${PREFIX}v${VERSION}:${name}`;
 
-export type SavedCopyName = "groceries" | "agenda" | "recipes" | "household";
+export type SavedCopyName = "groceries" | "agenda" | "recipes" | "household" | "ficus";
 
 /** The saved copy, or null if there's none (or storage is blocked). */
 export function readSavedCopy<T>(name: SavedCopyName): T | null {

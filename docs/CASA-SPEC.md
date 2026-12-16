@@ -31,7 +31,7 @@ Specified in [AGENDA-SPEC.md](AGENDA-SPEC.md). Until it's built, it stays a "com
 
 Specified in [GROCERIES-SPEC.md](GROCERIES-SPEC.md).
 
-## Section 4 — Ficus (specced, not built yet)
+## Section 4 — Ficus (v0 built)
 
 Indoor plants: our plants with photos, care profiles from Claude, a weekly care round in Agenda, and a plant doctor. Specified in [FICUS-SPEC.md](FICUS-SPEC.md). Its home-screen icon comes after Ricettario's, and the location it uses is a new Casa setting, **Where we live**.
 

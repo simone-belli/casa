@@ -14,7 +14,7 @@ home life. Specs live in [`docs/`](docs):
 | **Ricettario** (recipes) | v0: add by typing/dictation, photo or link; menu filters (favourites, quick, Italian, Asian…, other, vegetarian, in season); scaling; editing; buy ingredients into Groceries; live sync |
 | **Agenda** (calendar and tasks) | v0: calendar and tasks views, proposals, recurring items, weekly nudge, quick add with Claude, two-way Google Calendar sync; live sync |
 | **Groceries** (shopping list) | v1: home and shopping views, quick add, one-offs, supermarkets and aisles, specialist shops, paste import; live sync |
-| **Ficus** (indoor plants) | Specced, not built yet |
+| **Ficus** (indoor plants) | v0: plants with a photo timeline, identification and care profiles from Claude, a weekly plant round in Agenda for both of you (with a mid-week check when needed), plant doctor; live sync |
 
 Casa is deployed on Vercel at `https://casa-pi-weld.vercel.app` and works from
 anywhere over HTTPS. It can also be run on a computer for development.
@@ -46,11 +46,13 @@ from the server.
    for Ricettario's seasons, then [`0010_grocery_amounts.sql`](supabase/migrations/0010_grocery_amounts.sql)
    for buying a recipe's ingredients and [`0011_specialist_shops.sql`](supabase/migrations/0011_specialist_shops.sql)
    for Groceries' specialist shops, then [`0012_agenda_location.sql`](supabase/migrations/0012_agenda_location.sql)
-   for Agenda's places, and [`0013_recipe_favourites.sql`](supabase/migrations/0013_recipe_favourites.sql)
-   for Ricettario's favourites.
+   for Agenda's places, [`0013_recipe_favourites.sql`](supabase/migrations/0013_recipe_favourites.sql)
+   for Ricettario's favourites, and [`0014_ficus.sql`](supabase/migrations/0014_ficus.sql)
+   for Ficus and Casa's **Where we live** setting (it also creates the private
+   `plant-photos` storage bucket).
 
    **Already set up?** Run, in order, whichever of these you haven't run yet.
-   `0003`, `0005`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012` and `0013` are safe to run again; if Groceries says the home places
+   `0003`, `0005`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013` and `0014` are safe to run again; if Groceries says the home places
    aren't set up, run `0003`.
 3. Still in the SQL Editor, add the two of you (lower-case emails):
 
@@ -164,7 +166,10 @@ both your calendar apps. Agenda works without it; set it up once:
      `openssl rand -base64 32`.
    - `CRON_SECRET`: any long random string (e.g. `openssl rand -hex 32`).
      Vercel sends it with the daily job in [`vercel.json`](vercel.json) that
-     keeps Google's change notifications switched on.
+     keeps Google's change notifications switched on. The same job also
+     creates and updates Ficus's plant-round tasks, so they're there even if
+     nobody opens Casa that week (without it, the phones do this when Casa is
+     opened).
 6. Add all five to Vercel's environment variables and redeploy.
 7. In Casa: **Agenda → ⚙︎ → Connect Google Calendar**, sign in with the
    account that owns the Casa calendar, and pick "Casa" from the list. The
@@ -180,7 +185,7 @@ notifications, so changes from Google arrive when Agenda is opened.
 ```sh
 npm run dev        # dev server with hot reload, also reachable on the LAN
 npm run lan        # production build served on the LAN (port 3000)
-npm test           # unit tests (scaling, formatting, search, link parsing, grocery views, agenda)
+npm test           # unit tests (scaling, formatting, search, link parsing, grocery views, agenda, ficus)
 npm run lint
 npm run typecheck
 npm run icons      # regenerate app icons after changing a logo in logos/
@@ -193,15 +198,19 @@ src/app/(casa)/        Casa home, sign-in, settings, bug reports (terracotta the
 src/app/ricettario/    menu, recipe lists, add, view, edit, settings (trattoria red)
 src/app/agenda/        calendar, tasks, add/edit, settings   (navy and amber)
 src/app/groceries/     at home, shopping, settings, import   (green and kraft)
+src/app/ficus/         plants, add, plant page, plant doctor, settings, archive (plum and leaf green)
 src/app/api/ricettario/parse/   server route that reads recipes with Claude
 src/app/api/ricettario/label/   server route that suggests recipes' menu labels with Claude
 src/app/api/groceries/sort/     server route that sorts a pasted list with Claude
+src/app/api/ficus/              server routes that identify plants, write care profiles and run the plant doctor with Claude
+src/app/api/casa/location/      server route that looks up a city's hemisphere, climate and time zone with Claude
 src/app/api/agenda/parse/       server route that reads a quick-add line with Claude
 src/app/api/agenda/sync/        server route the phones call to sync with Google Calendar
 src/app/api/agenda/google/      connecting Google, picking the calendar, Google's notifications, the daily renewal
 src/lib/recipes/       data model, scaling, formatting, search, database calls
 src/lib/groceries/     data model, list views, database calls, live data hook
 src/lib/agenda/        data model, time zones, recurrence, occurrences, views, assigning
+src/lib/ficus/         data model, seasons and the care schedule, plant rounds and their Agenda tasks, database calls
 src/lib/ai/            Claude prompts, link fetching and page extraction
 src/lib/google/        Google Calendar API calls, token encryption, the sync itself
 supabase/migrations/   database schema and security rules

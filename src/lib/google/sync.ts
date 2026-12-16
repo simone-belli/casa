@@ -81,6 +81,11 @@ async function tokenFor(state: SyncState): Promise<string> {
   return accessToken(decrypt(state.refresh_token_encrypted));
 }
 
+/** Both household members' user ids (for tasks the server creates for both of you). */
+export async function memberIds(): Promise<string[]> {
+  return [...(await members()).keys()];
+}
+
 /** Household members: names by user id. */
 async function members(): Promise<Map<string, string>> {
   const service = db();

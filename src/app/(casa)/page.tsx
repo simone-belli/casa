@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { SafeLink } from "@/components/safe-link";
+import { FicusRounds } from "@/components/ficus-rounds";
 import { ui } from "@/components/ui";
 import { HomeAgenda } from "./home-agenda";
 
@@ -7,6 +8,7 @@ const SECTIONS = [
   { href: "/agenda", logo: "/brand/agenda.svg", name: "Agenda" },
   { href: "/groceries", logo: "/brand/groceries.svg", name: "Groceries" },
   { href: "/ricettario", logo: "/brand/ricettario.svg", name: "Ricettario" },
+  { href: "/ficus", logo: "/brand/ficus.svg", name: "Ficus" },
 ];
 
 export default function CasaHome() {
@@ -17,7 +19,7 @@ export default function CasaHome() {
         <h1 className="font-display text-4xl text-ink">Casa</h1>
       </header>
 
-      <nav className="grid grid-cols-3 gap-4" aria-label="Sections">
+      <nav className="grid grid-cols-4 gap-3" aria-label="Sections">
         {SECTIONS.map((section) => (
           <SafeLink key={section.href} href={section.href} aria-label={section.name} className="block rounded-[24px] shadow-md active:scale-[0.97]">
             <Image src={section.logo} alt="" width={160} height={160} className="aspect-square h-auto w-full rounded-[24px]" priority unoptimized />
@@ -26,6 +28,7 @@ export default function CasaHome() {
       </nav>
 
       <div className="flex flex-1 flex-col pt-8">
+        <FicusRounds />
         <HomeAgenda />
       </div>
 

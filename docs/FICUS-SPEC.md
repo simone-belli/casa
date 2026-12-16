@@ -1,6 +1,6 @@
-# Ficus — Spec v0.1
+# Ficus — Spec v0.2
 
-_v0.1 is the first version, written from Simone's answers to the questions about what the section should do._
+_v0.1 is the first version, written from Simone's answers to the questions about what the section should do. v0.2 records what v0 was built as: **Edit / move** replaces a separate "Moved it" button, dates are worked out from the history rather than stored, and the data model and server routes are as built._
 
 ## Purpose
 
@@ -59,7 +59,7 @@ The photo is the first one in the plant's timeline.
 - Its latest photo (tap for the photo timeline), nickname, species, room and spot.
 - Its care profile, with the current season's watering interval first ("Summer: check every 7 days. Water when the top 2–3 cm is dry").
 - Its next jobs.
-- **Add a photo** (dated, goes on the timeline), **Plant doctor**, **Edit**, and **Moved it** (a new spot, which asks Claude to update the care profile).
+- **Add a photo** (dated, goes on the timeline), **Plant doctor**, and **Edit / move** (a new spot is recorded as a move, and asks Claude to update the care profile).
 - **History**, newest first.
 - A plant that dies or is given away can be **archived**: it leaves the lists and rounds, and its history is kept.
 
@@ -67,7 +67,7 @@ The photo is the first one in the plant's timeline.
 
 ### What goes on a round
 
-- Each plant has a **next check date** for watering. After a check, the next one is the current season's interval later, rounded to whole weeks so it lands on a Saturday (e.g. 7 days → next Saturday, 18 days → in 3 weeks). When the season changes, every plant's next check is recalculated from the new interval.
+- Each plant's **next water check** is worked out from when it was last watered and the current season's interval, rounded to whole weeks so it lands on a Saturday (e.g. 7 days → next Saturday, 18 days → in 3 weeks). Nothing is stored for it, so when the season or an interval changes, every plant's next check follows straight away. After **Still moist**, the plant goes on the next round.
 - A plant whose current interval is **4 days or less** is a **twice-a-week plant** for that season: it's on both the Saturday round and the Wednesday check. Twice-a-week plants are mostly small pots and thirsty plants in summer. In the other seasons they usually go back to the Saturday round only.
 - Feeding, repotting, rotating and plant doctor follow-ups always go on a Saturday round: the first one on or after the day they're due.
 
@@ -118,15 +118,19 @@ Ficus learns from the answers. Two **Still moist** in a row lengthen that plant'
 
 ## Data model
 
-- `household_settings` (Casa): adds location_name, latitude, longitude, hemisphere (`north` / `south`), climate and time_zone.
-- `plants`: id, nickname, species (scientific name), common_name, room, window_direction, window_distance, direct_sun, pot_size, has_drainage, care_profile (Claude's profile, JSON), care_overrides (intervals we changed by hand), next_water_check, last_watered_at, next_feed, next_repot, next_rotate, moist_streak, dry_streak, archived_at, created by / updated by, timestamps.
-- `plant_photos`: id, plant_id, storage path (private `plant-photos` bucket), taken_at, doctor_visit_id (optional), created_by.
-- `plant_events`: id, plant_id, kind (`watered` / `very_dry` / `still_moist` / `fed` / `repotted` / `rotated` / `moved` / `interval_changed` / `note` / `follow_up`), round_date, detail (JSON), done_by, done_at.
-- `plant_doctor_visits`: id, plant_id, status (`open` / `resolved`), messages (the conversation, JSON), diagnosis (JSON), follow_up_date, created_by, timestamps.
-- `ficus_rounds`: round_date, kind (`main` / `midweek`), agenda_item_id (the Agenda task, if any), completed_at.
-- `ficus_settings` (shared, one row): round_weekday, round_time, midweek_weekday, reminders_enabled.
+Migration `0014_ficus.sql`.
 
-Every table has the same Row Level Security as the rest of Casa. Realtime is on for `plants`, `plant_events` and `plant_doctor_visits`, so both phones update live. Claude is called only from the server: `/api/ficus/identify`, `/api/ficus/care` and `/api/ficus/doctor`.
+- `household_settings` (Casa): adds location_name, hemisphere (`north` / `south`), climate and time_zone.
+- `plants`: id, nickname, species (scientific name), common_name, room, window_direction, window_distance, direct_sun, pot_size, has_drainage, care_profile (Claude's profile, JSON), water_overrides (intervals per season changed by hand or learnt), last_watered_on, last_moist_on, last_fed_on, last_repotted_on, last_rotated_on, moist_streak, dry_streak, cover_photo, archived_at, created by / updated by, timestamps. The last-done dates are a cache of the history: undoing an event recomputes them.
+- `plant_photos`: id, plant_id, storage path (private `plant-photos` bucket), taken_on, doctor_visit_id (optional), created_by.
+- `plant_events`: id, plant_id, kind (`watered` / `very_dry` / `still_moist` / `fed` / `repotted` / `rotated` / `moved` / `interval_changed` / `note` / `follow_up`), round_date, done_on, detail (JSON), done_by, done_at.
+- `plant_doctor_visits`: id, plant_id, status (`open` / `resolved`), messages (the conversation, JSON), diagnosis (JSON), follow_up_on, follow_up_note, created_by, timestamps.
+- `ficus_rounds`: round_date (the key, so only one phone can create a round's task), agenda_item_id (the Agenda task), completed_at.
+- `ficus_settings` (shared, one row): round_weekday, round_time, midweek_weekday, reminders.
+
+Every table has the same Row Level Security as the rest of Casa. Realtime is on for all of them, so both phones update live. Claude is called only from the server: `/api/ficus/identify`, `/api/ficus/care`, `/api/ficus/doctor`, and `/api/casa/location` for **Where we live**.
+
+The round tasks are kept up to date by whichever phone opens Casa, Agenda or Ficus, and by the daily server job (the one that renews Google Calendar's notifications), which also notices a round's task ticked in Agenda or Google Calendar.
 
 ## Out of scope for v1
 

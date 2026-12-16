@@ -3,6 +3,7 @@
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { subscribeWithCatchUp } from "@/lib/live/realtime";
 import { uid } from "@/lib/uid";
+import { downscale } from "@/lib/photos";
 import { MAX_PHOTOS, PHOTO_BUCKET, PHOTO_MAX_EDGE } from "./photos";
 import type { Recipe, RecipeDraft } from "./types";
 
@@ -90,32 +91,12 @@ export function watchRecipes(
   };
 }
 
-/** Shrinks a camera photo to a JPEG of at most PHOTO_MAX_EDGE pixels. */
-async function downscale(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(img.naturalWidth * scale);
-    canvas.height = Math.round(img.naturalHeight * scale);
-    canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Photo conversion failed"))), "image/jpeg", 0.85),
-    );
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 /** Downscales and uploads photos; returns their storage paths in order. */
 export async function uploadPhotos(files: File[]): Promise<string[]> {
   const supabase = supabaseBrowser();
   return Promise.all(
     files.slice(0, MAX_PHOTOS).map(async (file) => {
-      const blob = await downscale(file);
+      const blob = await downscale(file, PHOTO_MAX_EDGE);
       const path = `${uid()}.jpg`;
       const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
       if (error) throw error;

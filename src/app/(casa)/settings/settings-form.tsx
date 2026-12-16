@@ -8,6 +8,7 @@ import { type HouseholdSettings, loadSettings, saveSettings, useHousehold } from
 import { portionsFor } from "@/lib/recipes/scaling";
 import { clearSavedCopies } from "@/lib/saved-copy";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { WhereWeLive } from "./where-we-live";
 
 export function SettingsForm() {
   const router = useSafeRouter();
@@ -61,6 +62,8 @@ export function SettingsForm() {
         )}
         {status === "error" && settings && <p className={ui.error}>Couldn&apos;t save. Check your connection.</p>}
       </section>
+
+      <WhereWeLive />
 
       <section className={`${ui.card} flex flex-col gap-3`}>
         <h2 className="font-display text-xl">Household</h2>
